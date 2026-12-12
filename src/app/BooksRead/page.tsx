@@ -2,6 +2,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import LottieAnimation from "@/components/LottieAnimation";
 import { StatCard, StatGrid } from "@/components/StatCard";
 import { APP_NAME } from "@/constants";
+import { requireApprovedPage } from "@/lib/auth-helpers";
 import connectDB from "@/lib/mongodb";
 import BookSuggestion from "@/models/BookSuggestion";
 // Import User model to ensure schema is registered for populate
@@ -18,6 +19,8 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function BooksRead() {
+  await requireApprovedPage();
+
   await connectDB();
 
   // Fetch the book currently being read

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import LoadingSkeleton from '@/components/LoadingSkeleton';
+import { requireAdminPage } from '@/lib/auth-helpers';
 import connectDB from '@/lib/mongodb';
 import User, { isUserRole } from '@/models/User';
 
@@ -16,6 +17,8 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  await requireAdminPage();
+
   await connectDB();
 
   const params = await searchParams;

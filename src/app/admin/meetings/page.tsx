@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/auth-helpers';
 import connectDB from '@/lib/mongodb';
 import BookSuggestion from '@/models/BookSuggestion';
 import Meeting from '@/models/Meeting';
@@ -53,6 +54,9 @@ function formatMeetingData(m: LeanMeeting) {
 }
 
 export default async function AdminMeetingsPage() {
+  // Outside the try/catch below: redirect() works by throwing
+  await requireAdminPage();
+
   let meetingsData;
   let currentBook: BookInfo | undefined;
   let error: Error | null = null;

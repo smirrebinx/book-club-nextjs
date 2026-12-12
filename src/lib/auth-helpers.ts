@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import { auth } from "@/lib/auth";
 import { UserFacingError } from "@/lib/errors";
 
@@ -38,6 +40,38 @@ export async function requireApproved() {
 
   if (!session.user.isApproved) {
     throw new UserFacingError('Ditt konto väntar på godkännande');
+  }
+
+  return session;
+}
+
+/**
+ * Page guard for Server Component pages that only approved members may see.
+ * Redirects instead of throwing. Call it in the page itself, not only in a
+ * layout: layouts don't re-render on client navigation.
+ */
+export async function requireApprovedPage() {
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect('/auth/signin');
+  }
+  if (!session.user.isApproved) {
+    redirect('/auth/pending');
+  }
+
+  return session;
+}
+
+/**
+ * Page guard for admin Server Component pages. Redirects non-admins to the
+ * home page. Call it in each admin page, not only in the admin layout.
+ */
+export async function requireAdminPage() {
+  const session = await auth();
+
+  if (!session?.user || session.user.role !== 'admin') {
+    redirect('/');
   }
 
   return session;
