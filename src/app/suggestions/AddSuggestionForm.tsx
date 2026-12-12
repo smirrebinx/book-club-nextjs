@@ -33,8 +33,6 @@ export function AddSuggestionForm() {
   const [showManualInput, setShowManualInput] = useState(false);
 
   const handleBookSelect = (book: BookData) => {
-    console.log('[AddSuggestionForm] Book selected:', book);
-    console.log('[AddSuggestionForm] Google description:', book.description);
     setTitle(book.title);
     setAuthor(book.author);
     setIsbn(book.isbn || '');
@@ -70,12 +68,7 @@ export function AddSuggestionForm() {
     if (isbn) formData.append('isbn', isbn);
     if (coverImage) formData.append('coverImage', coverImage);
     if (googleBooksId) formData.append('googleBooksId', googleBooksId);
-    if (googleDescription) {
-      console.log('[AddSuggestionForm] Adding googleDescription to formData:', googleDescription);
-      formData.append('googleDescription', googleDescription);
-    } else {
-      console.log('[AddSuggestionForm] No googleDescription to add');
-    }
+    if (googleDescription) formData.append('googleDescription', googleDescription);
 
     startTransition(async () => {
       const result = await createSuggestion(formData);

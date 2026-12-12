@@ -1,12 +1,15 @@
 import { MeetingCard } from "@/components/MeetingCard";
 import { APP_NAME } from "@/constants";
 import { requireApprovedPage } from "@/lib/auth-helpers";
+import { createContextLogger } from "@/lib/logger";
 import connectDB from "@/lib/mongodb";
 import Meeting from "@/models/Meeting";
 
 import StaticCalendar from "./StaticCalendar";
 
 import type { MeetingData } from "@/types/meeting";
+
+const logger = createContextLogger('NextMeeting');
 
 // Force dynamic rendering - don't pre-render at build time
 export const dynamic = 'force-dynamic';
@@ -51,7 +54,7 @@ async function getUpcomingMeetings(): Promise<MeetingData[]> {
       additionalInfo: meeting.additionalInfo,
     } as MeetingData));
   } catch (error) {
-    console.error('Error fetching upcoming meetings:', error);
+    logger.error('Error fetching upcoming meetings:', error);
     return [];
   }
 }

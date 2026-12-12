@@ -55,22 +55,7 @@ const nextConfig: NextConfig = {
         key: 'X-XSS-Protection',
         value: '1; mode=block',
       },
-      {
-        key: 'Content-Security-Policy',
-        value: [
-          "default-src 'self'",
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
-          "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' https://lh3.googleusercontent.com https://books.google.com http://books.google.com data: blob:",
-          "font-src 'self' data:",
-          "connect-src 'self' https://www.googleapis.com https://cdn.jsdelivr.net",
-          "worker-src 'self' blob:",
-          "child-src 'self' blob:",
-          "frame-ancestors 'none'",
-          "base-uri 'self'",
-          "form-action 'self'",
-        ].join('; '),
-      },
+      // Content-Security-Policy is set per request in src/proxy.ts (nonce-based)
     ];
 
     return [

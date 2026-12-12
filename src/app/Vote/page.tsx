@@ -64,14 +64,8 @@ interface VoteSuggestion {
  * Fetch users and create a map for quick lookup
  */
 async function fetchUsersMap(userIds: unknown[]): Promise<Map<string, LeanUser>> {
-  console.log('[Vote] Fetching users...');
-  const users = await User.find({ _id: { $in: userIds } }).lean() as LeanUser[];
-  console.log('[Vote] Found', users.length, 'users');
-
-  if (users.length === 0 && userIds.length > 0) {
-    const allUsers = await User.find({}).limit(5).lean() as LeanUser[];
-    console.log('[Vote] Total users in database:', allUsers.length);
-  }
+  // Only the name is needed on this page
+  const users = await User.find({ _id: { $in: userIds } }).select('name').lean() as LeanUser[];
 
   return new Map(users.map(u => [u._id.toString(), u]));
 }
