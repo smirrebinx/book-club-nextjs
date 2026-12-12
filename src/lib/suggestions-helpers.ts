@@ -1,9 +1,12 @@
 import BookSuggestion from '@/models/BookSuggestion';
 
+import { createContextLogger } from './logger';
 import connectDB from './mongodb';
 
 import type { SuggestionStatus } from '@/models/BookSuggestion';
 import type { Types } from 'mongoose';
+
+const logger = createContextLogger('Suggestions');
 
 export interface DuplicateCheckResult {
   isDuplicate: boolean;
@@ -121,7 +124,7 @@ export async function checkDuplicateSuggestion(
       matchType
     };
   } catch (error) {
-    console.error('[checkDuplicateSuggestion] Error:', error);
+    logger.error('checkDuplicateSuggestion failed:', error);
     // On error, allow the suggestion to proceed (fail open)
     // The actual creation will handle database errors
     return { isDuplicate: false };

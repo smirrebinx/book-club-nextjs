@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
 
+import { createContextLogger } from '@/lib/logger';
+
+const logger = createContextLogger('MongoDB');
+
 const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
@@ -31,13 +35,13 @@ if (!global.mongoose) {
 async function connectDB(): Promise<typeof mongoose> {
   // Check if we have a valid cached connection
   if (cached.conn && cached.conn.connection.readyState === 1) {
-    console.log('[MongoDB] Using cached connection');
+    logger.debug('Using cached connection');
     return cached.conn;
   }
 
   // If connection is disconnected, reset cache
   if (cached.conn && cached.conn.connection.readyState !== 1) {
-    console.log('[MongoDB] Cached connection is stale, resetting');
+    logger.debug('Cached connection is stale, resetting');
     cached.conn = null;
     cached.promise = null;
   }
@@ -53,10 +57,10 @@ async function connectDB(): Promise<typeof mongoose> {
       connectTimeoutMS: 10000, // Add explicit connection timeout
     };
 
-    console.log('[MongoDB] Creating new connection');
+    logger.debug('Creating new connection');
     cached.promise = mongoose.connect(MONGODB_URI as string, opts)
       .then(async (mongooseInstance) => {
-        console.log('[MongoDB] Connection established successfully');
+        logger.debug('Connection established successfully');
 
         // Wait for the connection to be fully ready for writes
         // This is critical for serverless environments
@@ -65,7 +69,7 @@ async function connectDB(): Promise<typeof mongoose> {
             resolve();
           } else {
             mongooseInstance.connection.once('open', () => {
-              console.log('[MongoDB] Connection is now open and ready for writes');
+              logger.debug('Connection is now open and ready for writes');
               resolve();
             });
           }
@@ -74,7 +78,7 @@ async function connectDB(): Promise<typeof mongoose> {
         return mongooseInstance;
       })
       .catch((err) => {
-        console.error('[MongoDB] Failed to connect:', err);
+        logger.error('Failed to connect:', err);
         cached.promise = null;
         throw err;
       });
@@ -82,10 +86,9 @@ async function connectDB(): Promise<typeof mongoose> {
 
   try {
     cached.conn = await cached.promise;
-    console.log('[MongoDB] Connection ready, state:', cached.conn.connection.readyState);
+    logger.debug('Connection ready, state:', cached.conn.connection.readyState);
   } catch (e) {
-    console.error('[MongoDB] Connection failed:', e);
-    console.error('[MongoDB] Error details:', e instanceof Error ? e.message : 'Unknown error');
+    logger.error('Connection failed:', e);
     cached.promise = null;
     throw e;
   }

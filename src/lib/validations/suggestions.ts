@@ -1,5 +1,22 @@
 import { z } from 'zod';
 
+/**
+ * Cover images come from the Google Books API and must match the
+ * `images.remotePatterns` allow-list in next.config.ts.
+ */
+function isGoogleBooksCoverUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      url.hostname === 'books.google.com' &&
+      url.pathname.startsWith('/books/')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const createSuggestionSchema = z.object({
   title: z.string()
     .min(1, 'Titel krävs')
@@ -11,20 +28,22 @@ export const createSuggestionSchema = z.object({
     .max(1000, 'Motiveringen får max vara 1000 tecken')
     .optional()
     .default(''),
-  isbn: z.union([z.string(), z.null()])
+  isbn: z.union([z.string().max(20, 'ISBN får max vara 20 tecken'), z.null()])
     .optional()
     .transform(val => val || undefined),
   coverImage: z.union([
-    z.string().url('Omslagsbildens URL måste vara giltig'),
+    z.string()
+      .max(500, 'Omslagsbildens URL är för lång')
+      .refine(isGoogleBooksCoverUrl, 'Omslagsbilden måste komma från Google Books'),
     z.literal(''),
     z.null()
   ])
     .optional()
     .transform(val => val || undefined),
-  googleBooksId: z.union([z.string(), z.null()])
+  googleBooksId: z.union([z.string().max(100, 'Google Books-ID är för långt'), z.null()])
     .optional()
     .transform(val => val || undefined),
-  googleDescription: z.union([z.string(), z.null()])
+  googleDescription: z.union([z.string().max(2000, 'Bokbeskrivningen får max vara 2000 tecken'), z.null()])
     .optional()
     .transform(val => val || undefined)
 });

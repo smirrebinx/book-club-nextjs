@@ -1,4 +1,5 @@
 import { requireAdminPage } from '@/lib/auth-helpers';
+import { createContextLogger } from '@/lib/logger';
 import connectDB from '@/lib/mongodb';
 import BookSuggestion from '@/models/BookSuggestion';
 import Meeting from '@/models/Meeting';
@@ -6,6 +7,8 @@ import Meeting from '@/models/Meeting';
 import { AdminMeetingsTable } from './AdminMeetingsTable';
 
 import type { BookInfo } from '@/types/meeting';
+
+const logger = createContextLogger('Admin/Meetings');
 
 // Force dynamic rendering - don't pre-render at build time
 export const dynamic = 'force-dynamic';
@@ -90,7 +93,7 @@ export default async function AdminMeetingsPage() {
         }))
       : undefined;
   } catch (err) {
-    console.error('Error loading meetings page:', err);
+    logger.error('Error loading meetings page:', err);
     error = err as Error;
   }
 

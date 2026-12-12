@@ -3,7 +3,7 @@
 import { Types } from 'mongoose';
 import { revalidatePath } from 'next/cache';
 
-import { requireAdmin, requireAuth, requireApproved } from '@/lib/auth-helpers';
+import { requireAdmin, requireApproved } from '@/lib/auth-helpers';
 import { toSafeErrorMessage } from '@/lib/errors';
 import { createContextLogger } from '@/lib/logger';
 import connectDB from '@/lib/mongodb';
@@ -123,7 +123,7 @@ export async function createSuggestion(formData: FormData) {
  */
 export async function updateSuggestion(suggestionId: string, formData: FormData) {
   try {
-    const session = await requireAuth();
+    const session = await requireApproved();
 
     await connectDB();
     const suggestion = await BookSuggestion.findById(suggestionId);
@@ -182,7 +182,7 @@ export async function updateSuggestion(suggestionId: string, formData: FormData)
  */
 export async function deleteSuggestion(suggestionId: string) {
   try {
-    const session = await requireAuth();
+    const session = await requireApproved();
 
     await connectDB();
     const suggestion = await BookSuggestion.findById(suggestionId);
