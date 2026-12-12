@@ -19,9 +19,14 @@ export const authConfig: NextAuthConfig = {
         return true;
       }
 
-      // Must be logged in for all other pages
+      // Must be logged in for all other pages. Return the redirect ourselves
+      // instead of `false`: proxy.ts wraps auth() with a handler (for the CSP
+      // nonce), and next-auth only applies its default sign-in redirect when
+      // no handler is given.
       if (!isLoggedIn) {
-        return false;
+        const signInUrl = new URL("/auth/signin", nextUrl);
+        signInUrl.searchParams.set("callbackUrl", nextUrl.href);
+        return Response.redirect(signInUrl);
       }
 
       // Pending page is accessible to all authenticated users
