@@ -4,10 +4,11 @@ import { requireApproved } from '@/lib/auth-helpers';
 import { toSafeErrorMessage, UserFacingError } from '@/lib/errors';
 import connectDB from '@/lib/mongodb';
 import { createRateLimitMiddleware } from '@/lib/rateLimit';
-import BookSuggestion from '@/models/BookSuggestion';
+import BookSuggestion, { isSuggestionStatus } from '@/models/BookSuggestion';
 // Import User model to ensure schema is registered for populate
 import '@/models/User';
 
+import type { SuggestionStatus } from '@/models/BookSuggestion';
 import type { Types } from 'mongoose';
 import type { NextRequest} from 'next/server';
 
@@ -17,7 +18,7 @@ const rateLimitMiddleware = createRateLimitMiddleware({
 });
 
 interface SuggestionQuery {
-  status?: string | { $in: string[] };
+  status?: SuggestionStatus | { $in: SuggestionStatus[] };
 }
 
 // Type for the populated lean document
@@ -72,8 +73,8 @@ export async function GET(request: NextRequest) {
     // Build query
     const query: SuggestionQuery = {};
 
-    // Filter by status
-    if (statusFilter) {
+    // Filter by status (allow-list: unknown values fall back to the default set)
+    if (isSuggestionStatus(statusFilter)) {
       query.status = statusFilter;
     } else {
       // By default, show pending and approved suggestions

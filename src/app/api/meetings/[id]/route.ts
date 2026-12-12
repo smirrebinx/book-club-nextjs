@@ -76,7 +76,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const meeting = await Meeting.findOneAndUpdate(
       { id },
       body,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!meeting) {

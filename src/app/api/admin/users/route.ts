@@ -4,8 +4,9 @@ import { requireAdmin } from '@/lib/auth-helpers';
 import { toSafeErrorMessage, UserFacingError } from '@/lib/errors';
 import connectDB from '@/lib/mongodb';
 import { createRateLimitMiddleware } from '@/lib/rateLimit';
-import User from '@/models/User';
+import User, { isUserRole } from '@/models/User';
 
+import type { UserRole } from '@/models/User';
 import type { NextRequest} from 'next/server';
 
 const rateLimitMiddleware = createRateLimitMiddleware({
@@ -18,7 +19,7 @@ interface UserQuery {
     name?: { $regex: string; $options: string };
     email?: { $regex: string; $options: string };
   }>;
-  role?: string;
+  role?: UserRole;
   isApproved?: boolean;
 }
 
@@ -63,7 +64,8 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    if (roleFilter) {
+    // Allow-list: unknown roles are ignored rather than passed to the query
+    if (isUserRole(roleFilter)) {
       query.role = roleFilter;
     }
 

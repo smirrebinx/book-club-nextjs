@@ -2,7 +2,12 @@ import mongoose, { Schema } from 'mongoose';
 
 import type { Model } from 'mongoose';
 
-export type UserRole = 'pending' | 'user' | 'admin';
+export const USER_ROLES = ['pending', 'user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export function isUserRole(value: string): value is UserRole {
+  return (USER_ROLES as readonly string[]).includes(value);
+}
 
 export interface IUser {
   name?: string;
@@ -30,7 +35,7 @@ const UserSchema = new Schema<IUser>(
     image: { type: String },
     role: {
       type: String,
-      enum: ['pending', 'user', 'admin'],
+      enum: USER_ROLES,
       default: 'pending',
       required: true
     },
