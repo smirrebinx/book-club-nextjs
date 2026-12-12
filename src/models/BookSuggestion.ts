@@ -2,7 +2,12 @@ import mongoose, { Schema } from 'mongoose';
 
 import type { Model , Types } from 'mongoose';
 
-export type SuggestionStatus = 'pending' | 'approved' | 'currently_reading' | 'rejected' | 'read';
+export const SUGGESTION_STATUSES = ['pending', 'approved', 'currently_reading', 'rejected', 'read'] as const;
+export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
+
+export function isSuggestionStatus(value: string): value is SuggestionStatus {
+  return (SUGGESTION_STATUSES as readonly string[]).includes(value);
+}
 
 export interface IBookSuggestion {
   title: string;
@@ -57,7 +62,7 @@ const BookSuggestionSchema = new Schema<IBookSuggestion>(
     }],
     status: {
       type: String,
-      enum: ['pending', 'approved', 'currently_reading', 'rejected', 'read'],
+      enum: SUGGESTION_STATUSES,
       default: 'pending',
       required: true
     },

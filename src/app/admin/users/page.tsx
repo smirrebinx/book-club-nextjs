@@ -2,9 +2,11 @@ import { Suspense } from 'react';
 
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import User, { isUserRole } from '@/models/User';
 
 import { UserManagementTable } from './UserManagementTable';
+
+import type { UserRole } from '@/models/User';
 
 // Force dynamic rendering - don't pre-render at build time
 export const dynamic = 'force-dynamic';
@@ -26,7 +28,7 @@ export default async function AdminUsersPage({
   // Build query
   interface UserQuery {
     $or?: Array<{ name?: { $regex: string; $options: string }; email?: { $regex: string; $options: string } }>;
-    role?: string;
+    role?: UserRole;
     isApproved?: boolean;
   }
   const query: UserQuery = {};
@@ -38,7 +40,8 @@ export default async function AdminUsersPage({
     ];
   }
 
-  if (roleFilter) {
+  // Allow-list: unknown roles are ignored rather than passed to the query
+  if (isUserRole(roleFilter)) {
     query.role = roleFilter;
   }
 

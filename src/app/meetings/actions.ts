@@ -226,6 +226,9 @@ export async function createMeeting(formData: FormData) {
 
     const sanitized = parseCreateMeetingData(formData);
     const cleanedData = filterUndefined(sanitized as Record<string, unknown>);
+    if (!cleanedData) {
+      throw new Error('No meeting data after sanitizing');
+    }
 
     await connectDB();
     await Meeting.create(cleanedData);
