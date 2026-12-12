@@ -5,9 +5,9 @@ import { toSafeErrorMessage, UserFacingError } from '@/lib/errors';
 import { createContextLogger } from '@/lib/logger';
 import connectDB from '@/lib/mongodb';
 import { createRateLimitMiddleware } from '@/lib/rateLimit';
+import { createMeetingSchema } from '@/lib/validations/meetings';
 import Meeting from '@/models/Meeting';
 
-import type { MeetingData } from '@/types/meeting';
 import type { NextRequest } from 'next/server';
 
 const logger = createContextLogger('API/Meetings');
@@ -61,9 +61,17 @@ export async function POST(request: NextRequest) {
     await connectDB();
     logger.debug('POST /api/meetings - Database connected');
 
-    const body: MeetingData = await request.json();
+    // Validate with Zod: unknown keys are stripped and field formats enforced
+    const parsed = createMeetingSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: toSafeErrorMessage(parsed.error, 'Ogiltig mötesdata') },
+        { status: 400 }
+      );
+    }
+    const body = parsed.data;
 
-    // Validate required fields
+    // This endpoint additionally requires id, book and additionalInfo
     if (!body.id || !body.date || !body.time || !body.location || !body.book || !body.additionalInfo) {
       return NextResponse.json(
         {
