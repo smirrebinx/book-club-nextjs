@@ -4,9 +4,9 @@ import { requireApproved, requireAdmin } from '@/lib/auth-helpers';
 import { toSafeErrorMessage, UserFacingError } from '@/lib/errors';
 import { createContextLogger } from '@/lib/logger';
 import connectDB from '@/lib/mongodb';
+import { updateMeetingSchema } from '@/lib/validations/meetings';
 import Meeting from '@/models/Meeting';
 
-import type { MeetingData } from '@/types/meeting';
 import type { NextRequest } from 'next/server';
 
 const logger = createContextLogger('API/Meetings/[id]');
@@ -59,7 +59,17 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     logger.debug('PUT - Database connected');
 
     const { id } = await params;
-    const body: Partial<MeetingData> = await request.json();
+
+    // Validate with Zod: unknown keys (including MongoDB update operators
+    // such as $unset/$rename) are stripped, and field formats are enforced
+    const parsed = updateMeetingSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: toSafeErrorMessage(parsed.error, 'Ogiltig mötesdata') },
+        { status: 400 }
+      );
+    }
+    const body = parsed.data;
 
     // Prevent changing the ID
     if (body.id && body.id !== id) {

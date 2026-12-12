@@ -21,7 +21,8 @@ export default async function AdminUsersPage({
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const limit = 20;
-  const search = (params.search as string) || '';
+  // A repeated ?search= arrives as an array; only accept a single string
+  const search = typeof params.search === 'string' ? params.search : '';
   const roleFilter = (params.role as string) || '';
   const statusFilter = (params.status as string) || '';
 
@@ -34,9 +35,11 @@ export default async function AdminUsersPage({
   const query: UserQuery = {};
 
   if (search) {
+    // Escape special regex characters to prevent regex injection / ReDoS
+    const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } },
+      { name: { $regex: escapedSearch, $options: 'i' } },
+      { email: { $regex: escapedSearch, $options: 'i' } },
     ];
   }
 
