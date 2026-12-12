@@ -1,5 +1,6 @@
 import { MeetingCard } from "@/components/MeetingCard";
 import { APP_NAME } from "@/constants";
+import { requireApprovedPage } from "@/lib/auth-helpers";
 import connectDB from "@/lib/mongodb";
 import Meeting from "@/models/Meeting";
 
@@ -56,6 +57,8 @@ async function getUpcomingMeetings(): Promise<MeetingData[]> {
 }
 
 export default async function NextMeeting() {
+  await requireApprovedPage();
+
   const upcomingMeetings = await getUpcomingMeetings();
 
   if (upcomingMeetings.length === 0) {

@@ -1,4 +1,5 @@
 import { AutoRefresh } from '@/components/AutoRefresh';
+import { requireAdminPage } from '@/lib/auth-helpers';
 import connectDB from '@/lib/mongodb';
 import BookSuggestion from '@/models/BookSuggestion';
 // Import User model to ensure schema is registered for populate
@@ -11,6 +12,8 @@ import { ResetVotingButton } from './ResetVotingButton';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSuggestionsPage() {
+  await requireAdminPage();
+
   await connectDB();
 
   const suggestions = await BookSuggestion.find({})

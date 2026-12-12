@@ -421,7 +421,6 @@ The application uses a hybrid approach with both API Routes and Server Actions:
 **API Routes (REST endpoints):**
 - `GET /api/admin/users` - User list with search, filter, and pagination
 - `GET /api/admin/pending-count` - Count of pending users (for notifications)
-- `GET /api/suggestions` - Suggestions with vote counts and sorting
 - `GET /api/meetings` - All meetings list
 - `POST /api/meetings` - Create new meeting (admin only)
 - `GET /api/meetings/[id]` - Get specific meeting
