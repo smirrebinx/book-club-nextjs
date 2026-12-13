@@ -1,9 +1,8 @@
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
 
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { APP_NAME } from "@/constants";
-import { auth } from '@/lib/auth';
+import { requireApprovedPage } from '@/lib/auth-helpers';
 import { createContextLogger } from '@/lib/logger';
 import connectDB from '@/lib/mongodb';
 import BookSuggestion from '@/models/BookSuggestion';
@@ -268,57 +267,59 @@ function VotePageContent({ approvedBook, currentlyReadingBook, pendingBooks }: {
 }
 
 export default async function Vote() {
+  // Outside the try/catch below: redirect() works by throwing, and the catch
+  // would swallow it
+  const session = await requireApprovedPage();
+
+  // Only the data loading is inside try/catch; JSX is built afterwards
+  // (react-hooks/error-boundaries)
+  let books: ReturnType<typeof categorizeBooks> | null = null;
+  let error: unknown = null;
+
   try {
-    const session = await auth();
-
-    if (session?.user && !session.user.isApproved) {
-      redirect('/auth/pending');
-    }
-
-    if (!session?.user) {
-      redirect('/auth/signin');
-    }
-
     const suggestionsData = await fetchSuggestionData(session.user.id);
-    const { approvedBook, currentlyReadingBook, pendingBooks } = categorizeBooks(suggestionsData);
+    books = categorizeBooks(suggestionsData);
+  } catch (err) {
+    error = err;
+    logger.error('ERROR:', err);
+    logger.error('Error stack:', err instanceof Error ? err.stack : 'No stack');
+    logger.error('Error details:', JSON.stringify(err, null, 2));
+  }
 
+  if (books) {
     return (
       <VotePageContent
-        approvedBook={approvedBook}
-        currentlyReadingBook={currentlyReadingBook}
-        pendingBooks={pendingBooks}
+        approvedBook={books.approvedBook}
+        currentlyReadingBook={books.currentlyReadingBook}
+        pendingBooks={books.pendingBooks}
       />
     );
-  } catch (error) {
-    logger.error('ERROR:', error);
-    logger.error('Error stack:', error instanceof Error ? error.stack : 'No stack');
-    logger.error('Error details:', JSON.stringify(error, null, 2));
+  }
 
-    return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-            <h1 className="text-2xl font-bold text-red-800 mb-4">Ett fel uppstod</h1>
-            <div className="text-sm text-red-700 space-y-2">
-              <p>Något gick fel när röstningssidan skulle laddas. Vänligen försök igen om en stund.</p>
-              {process.env.NODE_ENV === 'development' && error instanceof Error && error.message && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer font-semibold">Teknisk information</summary>
-                  <pre
-                    className="mt-2 bg-white p-4 rounded border border-red-300 overflow-auto text-xs"
-                    style={{ wordBreak: 'break-word' }}
-                  >
-                    {error.message}
-                  </pre>
-                </details>
-              )}
-              <p className="mt-4 text-red-600">
-                Om du ser detta meddelande, vänligen skicka en skärmdump till administratören.
-              </p>
-            </div>
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+          <h1 className="text-2xl font-bold text-red-800 mb-4">Ett fel uppstod</h1>
+          <div className="text-sm text-red-700 space-y-2">
+            <p>Något gick fel när röstningssidan skulle laddas. Vänligen försök igen om en stund.</p>
+            {process.env.NODE_ENV === 'development' && error instanceof Error && error.message && (
+              <details className="mt-4">
+                <summary className="cursor-pointer font-semibold">Teknisk information</summary>
+                <pre
+                  className="mt-2 bg-white p-4 rounded border border-red-300 overflow-auto text-xs"
+                  style={{ wordBreak: 'break-word' }}
+                >
+                  {error.message}
+                </pre>
+              </details>
+            )}
+            <p className="mt-4 text-red-600">
+              Om du ser detta meddelande, vänligen skicka en skärmdump till administratören.
+            </p>
           </div>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 }

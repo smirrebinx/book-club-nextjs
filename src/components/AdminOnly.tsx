@@ -1,4 +1,4 @@
-import { auth } from '@/lib/auth';
+import { isAdmin } from '@/lib/auth-helpers';
 
 interface AdminOnlyProps {
   children: React.ReactNode;
@@ -6,13 +6,11 @@ interface AdminOnlyProps {
 }
 
 /**
- * Server component that only renders children if user is admin
+ * Server component that only renders children if user is an approved admin
  * Use this for conditional rendering of admin-only UI elements
  */
 export default async function AdminOnly({ children, fallback = null }: AdminOnlyProps) {
-  const session = await auth();
-
-  if (session?.user?.role !== 'admin') {
+  if (!(await isAdmin())) {
     return <>{fallback}</>;
   }
 

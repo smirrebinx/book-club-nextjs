@@ -5,6 +5,7 @@ import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/Button';
+import StatusPage from '@/components/StatusPage';
 
 interface PendingContentProps {
   email: string;
@@ -25,6 +26,8 @@ export function PendingContent({ email }: PendingContentProps) {
   }, [router]);
 
   const handleCheckStatus = async () => {
+    // The button uses aria-disabled (not disabled) so it keeps keyboard focus
+    if (isChecking) return;
     setIsChecking(true);
     setMessage('Kontrollerar status...');
 
@@ -44,85 +47,65 @@ export function PendingContent({ email }: PendingContentProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-        <div className="mb-6">
-          <svg
-            className="mx-auto h-16 w-16 text-yellow-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        </div>
-
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">
-          Ditt konto väntar på godkännande
-        </h1>
-
-        <p className="text-gray-600 mb-4">
-          Ditt konto med e-postadressen <strong>{email}</strong> är registrerat
-          men väntar på godkännande från en administratör.
-        </p>
-
-        <p className="text-gray-500 text-sm mb-6">
-          Du kommer automatiskt att få tillgång till webbplatsen så snart en administratör har
-          godkänt din begäran. Denna sida kontrollerar automatiskt var 30:e sekund.
-        </p>
-
-        {/* Status message - uses CSS variables */}
+    <StatusPage
+      lottieSrc="/animations/Time.lottie"
+      title="Ditt konto väntar på godkännande"
+      action={null}
+      description={
+        <>
+          <p className="mb-4">
+            Ditt konto med e-postadressen <strong>{email}</strong> är registrerat
+            men väntar på godkännande från en administratör.
+          </p>
+          <p className="text-base" style={{ color: 'var(--color-muted)' }}>
+            Du kommer automatiskt att få tillgång till webbplatsen så snart en administratör har
+            godkänt din begäran. Denna sida kontrollerar automatiskt var 30:e sekund.
+          </p>
+        </>
+      }
+    >
+      {/* Always rendered so screen readers announce updates to it */}
+      <div role="status" aria-live="polite" className="w-full max-w-md">
         {message && (
           <div
-            className="mb-6 p-3 rounded-lg"
+            className="p-3 rounded-lg"
             style={{
               backgroundColor: 'var(--background)',
               borderColor: 'var(--secondary-border)',
               borderWidth: '1px',
               borderStyle: 'solid',
             }}
-            role="status"
-            aria-live="polite"
           >
             <p className="text-sm" style={{ color: 'var(--secondary-text)' }}>
               {message}
             </p>
           </div>
         )}
-
-        <div className="space-y-3">
-          <Button
-            onClick={() => {
-              void handleCheckStatus();
-            }}
-            disabled={isChecking}
-            variant="secondary"
-            size="lg"
-            fullWidth
-          >
-            {isChecking ? 'Kontrollerar...' : 'Kontrollera status nu'}
-          </Button>
-
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            size="lg"
-            fullWidth
-          >
-            Logga ut
-          </Button>
-        </div>
-
-        <p className="text-xs text-gray-400 mt-6">
-          Sidan uppdateras automatiskt var 30:e sekund
-        </p>
       </div>
-    </div>
+
+      <div className="w-full max-w-md space-y-3">
+        <Button
+          onClick={() => {
+            void handleCheckStatus();
+          }}
+          aria-disabled={isChecking}
+          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          variant="primary"
+          size="lg"
+          fullWidth
+        >
+          {isChecking ? 'Kontrollerar...' : 'Kontrollera status nu'}
+        </Button>
+
+        <Button
+          onClick={handleSignOut}
+          variant="outline"
+          size="lg"
+          fullWidth
+        >
+          Logga ut
+        </Button>
+      </div>
+    </StatusPage>
   );
 }

@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 
-import { requireAdmin } from '@/lib/auth-helpers';
+import { requireAdminPage } from '@/lib/auth-helpers';
 
 import AdminMobileNav from './AdminMobileNav';
 
@@ -10,11 +9,8 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  try {
-    await requireAdmin();
-  } catch {
-    redirect('/');
-  }
+  // Each admin page also calls requireAdminPage() itself
+  await requireAdminPage();
 
   return (
     <div className="min-h-screen bg-gray-50">

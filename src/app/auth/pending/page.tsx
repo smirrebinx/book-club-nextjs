@@ -1,8 +1,14 @@
 import { redirect } from 'next/navigation';
 
+import { APP_NAME } from '@/constants';
 import { auth } from '@/lib/auth';
 
 import { PendingContent } from './PendingContent';
+
+export const metadata = {
+  title: `Väntar på godkännande - ${APP_NAME}`,
+  robots: { index: false },
+};
 
 export default async function PendingPage() {
   const session = await auth();
