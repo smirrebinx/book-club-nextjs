@@ -18,13 +18,14 @@ export async function requireAuth() {
 }
 
 /**
- * Require admin role or throw an error
- * Use this in admin-only Server Components and Server Actions
+ * Require an approved admin or throw an error.
+ * Use this in admin-only Server Actions and API routes.
+ * The approval check is a safeguard: admins are normally always approved.
  */
 export async function requireAdmin() {
   const session = await requireAuth();
 
-  if (session.user.role !== 'admin') {
+  if (session.user.role !== 'admin' || !session.user.isApproved) {
     throw new UserFacingError('Åtkomst nekad. Endast administratörer tillåtna.');
   }
 
@@ -64,26 +65,29 @@ export async function requireApprovedPage() {
 }
 
 /**
- * Page guard for admin Server Component pages. Redirects non-admins to the
- * home page. Call it in each admin page, not only in the admin layout.
+ * Page guard for admin Server Component pages: only approved admins get
+ * through. Call it in each admin page, not only in the admin layout.
+ * - not logged in → sign-in page
+ * - not approved (whatever the role) → pending page
+ * - approved but not admin → "no access" page
  */
 export async function requireAdminPage() {
-  const session = await auth();
+  const session = await requireApprovedPage();
 
-  if (!session?.user || session.user.role !== 'admin') {
-    redirect('/');
+  if (session.user.role !== 'admin') {
+    redirect('/auth/forbidden');
   }
 
   return session;
 }
 
 /**
- * Check if current user is admin (without throwing)
+ * Check if current user is an approved admin (without throwing)
  * Use this for conditional rendering
  */
 export async function isAdmin() {
   const session = await auth();
-  return session?.user?.role === 'admin';
+  return session?.user?.role === 'admin' && session.user.isApproved === true;
 }
 
 /**
