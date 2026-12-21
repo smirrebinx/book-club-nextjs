@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import NextAuth from "next-auth";
 
-import { authConfig } from "@/lib/auth.config";
-
-const { auth } = NextAuth(authConfig);
+// The full auth config (with the database check in the jwt callback), not
+// auth.config.ts alone: a session for a deleted or force-logged-out user is
+// then rejected here too, and its cookie is cleared on the response.
+// Proxy runs on the Node.js runtime, so the database can be used.
+import { auth } from "@/lib/auth";
 
 /**
  * Content Security Policy with a per-request nonce. Next.js reads the nonce

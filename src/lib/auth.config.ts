@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 
-// This config is used in middleware (edge-compatible, no database adapter)
+// Shared config: pages and the authorized() check that proxy.ts applies.
+// auth.ts extends it with the adapter, providers and database callbacks.
 export const authConfig: NextAuthConfig = {
   pages: {
     signIn: "/auth/signin",
