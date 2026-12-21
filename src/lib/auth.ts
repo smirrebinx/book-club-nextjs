@@ -26,6 +26,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     strategy: "jwt", // Temporarily use JWT to test if login works
   },
   callbacks: {
+    // Keep authorized() from auth.config.ts: proxy.ts uses this full config
+    ...authConfig.callbacks,
     async jwt({ token, user }) {
       try {
         // Always fetch the latest user data from database to ensure approval status is current
@@ -55,10 +57,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const tokenIssuedAt = token.iat ? new Date(token.iat * 1000) : new Date(0);
             const forcedLogoutAt = new Date(dbUser.forcedLogoutAt);
 
-            // If token was issued before forced logout, invalidate it by returning empty token
+            // If token was issued before forced logout, end the session.
+            // Returning null (not {}) makes auth() return no session and
+            // clears the session cookie where cookies can be set.
             if (tokenIssuedAt < forcedLogoutAt) {
               logger.info('JWT callback - User was forced to logout');
-              return {}; // This will invalidate the session
+              return null;
             }
           }
         } else if (user) {
@@ -90,7 +94,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             token.isApproved = false;
           }
         } else {
-          logger.debug('JWT callback - No user found in database or session');
+          // Existing session, but the user no longer exists in the database
+          // (deleted): end the session instead of keeping the old claims.
+          logger.info('JWT callback - User no longer exists, ending session');
+          return null;
         }
 
         return token;
